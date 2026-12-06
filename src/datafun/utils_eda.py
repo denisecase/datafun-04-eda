@@ -55,8 +55,7 @@ def load_data(
     dataset_name: str,
     log: logging.Logger,
 ) -> pd.DataFrame:
-    """Load a built-in Seaborn dataset,
-    log the shape, and return the DataFrame.
+    """Load a built-in Seaborn dataset, log the shape, and return the DataFrame.
 
     Args:
         dataset_name: Name of the Seaborn dataset.
@@ -275,7 +274,9 @@ def get_grouped_numeric_summary(
 
     log.debug(f"\n{summary}")
 
-    return summary
+    # WHY: pandas types agg() as DataFrame | Series; a list of functions
+    # always returns a DataFrame, and this makes that explicit for ty.
+    return pd.DataFrame(summary)
 
 
 # === NUMERIC RELATIONSHIPS ===

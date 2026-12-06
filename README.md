@@ -1,7 +1,7 @@
 # datafun-04-eda
 
 [![Workflow Guide](https://img.shields.io/badge/Pro--Guide-pro--analytics--02-green)](https://denisecase.github.io/pro-analytics-02/workflow-b-apply-example-project/)
-[![Python 3.14](https://img.shields.io/badge/python-3.14%2B-blue?logo=python)](./pyproject.toml)
+[![Python 3.15](https://img.shields.io/badge/python-3.15%2B-blue?logo=python)](./pyproject.toml)
 [![uv managed](https://img.shields.io/badge/uv-managed-DE5FE9)](https://docs.astral.sh/uv/)
 [![ty type checked](https://img.shields.io/badge/ty-type_checked-2F80ED)](https://docs.astral.sh/ty/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://docs.astral.sh/ruff/)
@@ -56,7 +56,7 @@ This project produces the same EDA work in several useful forms.
 - [**Reactive EDA App (marimo)**](https://denisecase.github.io/datafun-04-eda/app/)
   - run the analysis interactively in a browser
 
-- [**Reactive EDA Notebook (marimo)**](./src/datafun/notebook.py)
+- [**Reactive EDA Notebook (marimo)**](./src/datafun/app.py)
   - view the Python source used to create the reactive app
 
 - [**Jupyter Notebook**](./notebooks/eda.ipynb)
@@ -135,9 +135,6 @@ Copy each command, paste into your terminal, and hit ENTER,
 to run each command one at a time.
 
 ```shell
-uv self update
-uv python pin 3.14
-
 uv python install
 uv lock --upgrade
 uv sync
@@ -152,14 +149,14 @@ git add -A
 uv run pre-commit run --all-files
 
 # run the Python module
-uv run python -m datafun.app
+uv run python -m datafun.main
 
 # run marimo nb as a reactive app
 # press Ctrl + C in the terminal to exit
-uv run marimo run src/datafun/notebook.py
+uv run marimo run src/datafun/app.py
 
 # Or: run marimo nb as a notebook
-uv run marimo edit src/datafun/notebook.py
+uv run marimo edit src/datafun/app.py
 
 # Also: See notebooks/ for Jupyter notebooks
 

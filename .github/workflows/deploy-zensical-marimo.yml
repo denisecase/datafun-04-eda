@@ -9,7 +9,7 @@
 #      GitHub Actions
 # WHY: Without this setting, the deploy-pages action will fail with a 403.
 # REQ: Repository MUST contain .python-version.
-# REQ: Repository MUST contain src/datafun/notebook.py.
+# REQ: Repository MUST contain src/datafun/app.py.
 # REQ: Deployment MUST use the committed uv.lock without updating it.
 # OBS: Zensical is published at the site root.
 # OBS: The Marimo reactive app is published under /app/.
@@ -91,7 +91,7 @@ jobs:
       # ============================================================
 
       - name: B1) Check Marimo WebAssembly compatibility
-        run: uv run marimo check src/datafun/notebook.py --select MW
+        run: uv run marimo check src/datafun/app.py --select MW
         # WHY: Catch imports and dependencies that cannot execute in WebAssembly.
         # OBS: The deployed app executes Python in the browser using Pyodide.
 
@@ -127,7 +127,7 @@ jobs:
           uv run marimo export html-wasm \
             --mode run \
             --no-show-code \
-            src/datafun/notebook.py \
+            src/datafun/app.py \
             -o site/app
         # WHY: Add the reactive Marimo application to the same Pages site at /app/.
 

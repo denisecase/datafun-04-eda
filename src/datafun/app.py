@@ -1,349 +1,342 @@
-"""src/datafun/app.py - Project script (example).
+"""src/datafun/app.py - Reactive EDA notebook with Marimo.
 
 Author: Denise Case
 Date: 2026-08
 
-RUN:
-
-Open this project folder in VS Code.
-Open an integrated Terminal in the root project folder
-and paste the following command.
-
-uv run python -m datafun.app
-
 DOMAIN: Penguins
 
-Explore a dataset of penguins using a simple,
-repeatable exploratory data analysis (EDA) process.
+Explore a dataset of penguins with a small reactive interface, reusing the
+same EDA utilities (eda_vizkit) and visualization functions as the script
+project.
 
-EDA:
+Marimo adds reactive controls. Every function below is a marimo cell; change a
+selected variable and the dependent chart updates automatically (no callbacks).
 
-Exploratory Data Analysis helps us understand a new dataset.
-A simple EDA process is:
+RUN LOCALLY:
 
-1. LOAD the data.
-2. INSPECT the data.
-3. CHECK data quality.
-4. DESCRIBE numeric variables.
-5. VISUALIZE distributions.
-6. EXPLORE relationships.
-7. SUMMARIZE what you found.
-8. DISPLAY the visualizations.
+  uv run marimo edit src/datafun/app.py     # edit
+  uv run marimo run  src/datafun/app.py     # run as an app (CTRL+c quits)
 
-DESIGN:
+DEPLOY AS A WASM PAGE IN THE DOCS SITE:
 
-Use this file to document your analysis
-and orchestrate the work.
+  uv run marimo export html-wasm src/datafun/app.py -o docs/notebook --mode run
+  # then place penguins.csv at docs/notebook/public/penguins.csv
+  # and link docs/notebook/index.html from the docs nav
 
-The reusable functions that do the data work live in utils_eda.py.
-Reusable visualization functions come from eda-vizkit.
-We import functions and pass in what they need.
+WASM DEPENDENCIES:
 
-SKILLS:
+Under WebAssembly (emscripten) the browser has no project environment, so the
+first cell installs the third-party packages with micropip: eda_vizkit (this
+project's own pure-Python helper, on PyPI) plus pandas.
+matplotlib and marimo are already present in the marimo WASM runtime.
+Locally, micropip is skipped and the packages come from the uv-managed .venv.
 
-This project illustrates several core Python and analytics skills:
+NO LOGGING:
 
-- calling functions in another file
-- passing information to functions
-- working with pandas DataFrames
-- exploratory data analysis
+A browser-based WASM app has no persistent Python server to store log files,
+so this notebook configures no logging.
 
+PLAN CELLS FIRST
+
+1. Imports (installs WASM deps, returns shared imports and constants)
+2. Load data (its own cell; runs locally and under WASM)
+3. Opening title and introduction (Markdown)
+4. _choose_first_column
+5. _show_distribution
+6. _choose_second_column
+7. _show_relationship
+8. Closing (Markdown)
+
+Note: marimo triggers @app.cell functions automatically; we never call them.
+The names starting with "_" are for our own organization; the engine ignores
+them.
+
+HOW MARIMO NOTEBOOKS WORK
+
+Each cell is a FUNCTION.
+The return value of one cell can be passed as an argument to another cell.
+We never call the functions, so they don't need names other than `_` (underscore).
+(You can give them names if you want, but the notebook engine ignores them.)
+
+The notebook is REACTIVE: when a cell's code or inputs change,
+the notebook engine reruns that cell and every cell that depends on it.
+
+The notebook is always CONSISTENT with outputs reflecting current inputs.
+
+The first cell imports all dependencies, so the notebook is SELF-CONTAINED.
+
+All later cells include their dependencies in their argument list.
+Some other cells return values that can be used in other cells.
+A cell displays the value of its last expression.
+
+A cell whose last line is an assignment or a bare return
+(like data and view cells) displays nothing;
+only markdown, control, and render cells are meant to show.
+
+RULE: Each variable must be defined in exactly one cell.
+Defining the same name in two cells is a marimo error.
+
+INPUT WIDGETS/CONTROLS: A cell that builds an input widget
+resets that widget to its default every time the cell reruns.
+marimo reruns a cell whenever any argument in its signature changes.
+So a widget-building cell must depend only on what genuinely determines its options.
 """
 
-# === DECLARE IMPORTS (BRING IN FREE CODE) ===
+# WHY: marimo displays each cell's last expression, so bare expressions are intended.
+# ruff: noqa: B018
 
-import logging
-from pathlib import Path
-from typing import Final
+# === ONLY THIS AT THE TOP OF THE FILE ===
 
-from datafun_toolkit.logger import get_logger, log_header
-from eda_vizkit import (
-    save_chart,
-    show_categorical_distribution,
-    show_missing_values,
-    show_numeric_distribution,
-    show_numeric_relationship,
-)
-import matplotlib.pyplot as plt
-import pandas as pd
+import marimo
 
-from datafun.utils_eda import (
-    build_data_dictionary,
-    get_correlation,
-    get_duplicate_count,
-    get_missing_counts,
-    get_numeric_summary,
-    inspect,
-    load_data,
-)
+__generated_with_marimo_version__ = "0.24.0"
+app = marimo.App(width="medium")
 
-# === CONFIGURE LOGGER ONCE FOR THE APPLICATION ===
-
-LOG: logging.Logger = get_logger("P04", level="DEBUG")
-
-# === DECLARE GLOBAL CONSTANTS ===
-
-# Some global variables are CONSTANT.
-# They do NOT change while the program runs.
-# By convention, constants use UPPERCASE_WITH_UNDERSCORES.
-# Final indicates that the value should not be reassigned.
-
-CHART_DIR: Final[Path] = Path("docs") / "images"
-CHART_DIR.mkdir(parents=True, exist_ok=True)
-
-# === DEFINE THE DATASET ===
-
-DATASET_NAME: Final[str] = "penguins"
-
-# === DETERMINE WHAT ONE ROW REPRESENTS ===
-
-# This is the GRAIN of the dataset.
-# Grain answers:
-# What does one row represent?
-
-GRAIN: Final[str] = "one observed penguin"
-
-# === CHOOSE IMPORTANT NUMERIC VARIABLES ===
-
-# These are continuous numeric variables
-# we want to inspect during EDA.
-
-NUMERIC_COLUMNS: Final[list[str]] = [
-    "bill_length_mm",
-    "bill_depth_mm",
-    "flipper_length_mm",
-    "body_mass_g",
-]
-
-# === CHOOSE IMPORTANT CATEGORICAL VARIABLES ===
-
-CATEGORICAL_COLUMNS: Final[list[str]] = [
-    "species",
-    "island",
-    "sex",
-]
-
-# === CHOOSE ONE RELATIONSHIP TO EXPLORE ===
-
-X_COLUMN: Final[str] = "flipper_length_mm"
-Y_COLUMN: Final[str] = "body_mass_g"
+# === FIRST CELL IMPORTS AND RETURNS DEPS TO MAKE IT SELF-CONTAINED ===
 
 
-# === DEFINE THE MAIN FUNCTION ===
+@app.cell
+async def _():
+    """Install WASM deps, import everything, and hand it to later cells.
 
+    This cell has no arguments: it is the root of the dependency graph.
 
-def main() -> None:
-    """The main entry point where execution begins.
+    Under WASM (emscripten) the browser has no project environment, so it
+    micropip-installs the third-party packages first:
+    eda_vizkit (this project's pure-Python helper, published to PyPI) and pandas.
+    matplotlib and marimo are already shipped in the marimo WASM runtime.
+    Locally the install is  skipped and the packages come from the .venv.
 
-    Arguments:
-        None.
-
-    Returns:
-        None.
+    Returns DATASET_NAME, NUMERIC_COLUMNS, mo, pd,
+    show_numeric_distribution, and show_numeric_relationship.
     """
-    log_header(LOG, "P04 - EXPLORATORY DATA ANALYSIS")
+    import sys
 
-    LOG.info("===================================")
-    LOG.info("START main()")
-    LOG.info("===================================")
+    if sys.platform == "emscripten":
+        import micropip
 
-    LOG.info("-------------------------------")
-    LOG.info("01. LOAD the data.")
-    LOG.info("-------------------------------")
+        await micropip.install(["eda_vizkit", "pandas"])
 
-    df: pd.DataFrame = load_data(
-        dataset_name=DATASET_NAME,
-        log=LOG,
+    from eda_vizkit import (
+        show_numeric_distribution,
+        show_numeric_relationship,
+    )
+    import marimo as mo
+    import pandas as pd
+
+    DATASET_NAME = "penguins"
+
+    NUMERIC_COLUMNS = [
+        "bill_length_mm",
+        "bill_depth_mm",
+        "flipper_length_mm",
+        "body_mass_g",
+    ]
+
+    return (
+        DATASET_NAME,
+        NUMERIC_COLUMNS,
+        mo,
+        pd,
+        show_numeric_distribution,
+        show_numeric_relationship,
+        sys,
     )
 
-    LOG.info("-------------------------------")
-    LOG.info("02. INSPECT the data.")
-    LOG.info("-------------------------------")
 
-    inspection_string: str = inspect(
-        df=df,
-        grain=GRAIN,
-        log=LOG,
-    )
+# === LOAD DATA (ITS OWN CELL, RUNS IN TWO ENVIRONMENTS) ===
 
-    LOG.info(inspection_string)
 
-    LOG.info("-------------------------------")
-    LOG.info("03. CHECK data quality.")
-    LOG.info("-------------------------------")
+@app.cell
+def _(DATASET_NAME, mo, pd, sys):
+    """Load the dataset and return it as `df`.
 
-    # Call the imported function build_data_dictionary()
-    # to create a starter data dictionary.
-    # Pass in the df and the logger.
+    Two environments, one cell:
+    - Locally, pandas reads the CSV from data/raw.
+    - Under WASM (emscripten), Python runs in the browser, so Pyodide's
+      open_url() fetches the CSV from public/ and pandas reads its text.
 
-    data_dictionary: pd.DataFrame = build_data_dictionary(
-        df=df,
-        log=LOG,
-    )
-    LOG.info(f"\n{data_dictionary}")
+    Depends on `mo` (for notebook_location), `pd`, and `DATASET_NAME`. Reruns
+    only when those change, so the read does not repeat when a control is
+    touched. Returns `df` for the result cells.
+    """
+    notebook_location = mo.notebook_location()
 
-    # Call the imported function get_missing_counts()
-    # to count missing values in each column.
-    # Pass in the df and the logger.
-    missing_counts: pd.Series = get_missing_counts(
-        df=df,
-        log=LOG,
-    )
+    if notebook_location is None:
+        raise RuntimeError("Unable to determine notebook location.")
 
-    LOG.info(f"\nMissing values:\n{missing_counts}")
+    filename = f"{DATASET_NAME}.csv"
 
-    # Call the imported function get_duplicate_count()
-    # to count duplicate rows.
-    # Pass in the df and the logger.
-    duplicate_count: int = get_duplicate_count(
-        df=df,
-        log=LOG,
-    )
+    if sys.platform == "emscripten":
+        from pyodide.http import open_url  # ty: ignore[import-not-found]
 
-    LOG.info(f"Duplicate rows: {duplicate_count}")
+        data_url = notebook_location / "public" / filename
+        df = pd.read_csv(open_url(str(data_url)))
+    else:
+        data_path = notebook_location.parents[1] / "data" / "raw" / filename
+        df = pd.read_csv(data_path)
 
-    # Call the imported function show_missing_values()
-    # to visualize missing values.
-    # Pass in the df.
-    # get back the Axes object so we can save the chart.
-    missing_ax = show_missing_values(df)
+    return (df,)
 
-    # Save the missing values chart to the designated directory.
-    save_chart(
-        missing_ax,
-        CHART_DIR / "missing-values.png",
-    )
 
-    LOG.info("-------------------------------")
-    LOG.info("04. DESCRIBE numeric variables.")
-    LOG.info("-------------------------------")
+# ===  TYPICALLY START WITH A MARKDOWN TITLE AND OPENING ===
 
-    numeric_summary: pd.DataFrame = get_numeric_summary(
-        df=df,
-        numeric_columns=NUMERIC_COLUMNS,
-        log=LOG,
-    )
 
-    LOG.info(f"\n{numeric_summary}")
+@app.cell
+def _(mo):
+    """Render the opening title and instructions. Depends only on `mo`."""
+    mo.md(r"""
+    # Reactive Exploratory Data Analysis
 
-    LOG.info("-------------------------------")
-    LOG.info("05. VISUALIZE distributions.")
-    LOG.info("-------------------------------")
+    Explore the Palmer Penguins dataset interactively.
 
-    # For each column in the list of numeric columns,
-    # call the imported function show_numeric_distribution()
-    # to visualize the distribution of the column.
+    Use the controls below to change the variable being explored.
+    Marimo automatically updates dependent results.
 
-    for column in NUMERIC_COLUMNS:
-        numeric_ax = show_numeric_distribution(
-            df,
-            column=column,
-        )
-
-        # Save the numeric distribution chart to the designated directory.
-        save_chart(
-            numeric_ax,
-            CHART_DIR / f"{column}-distribution.png",
-        )
-
-    # For each column in the list of categorical columns,
-    # call the imported function show_categorical_distribution()
-    # to visualize the distribution of the column.
-
-    for column in CATEGORICAL_COLUMNS:
-        categorical_ax = show_categorical_distribution(df, column=column)
-
-        # Save the categorical distribution chart to the designated directory.
-        save_chart(
-            categorical_ax,
-            CHART_DIR / f"{column}-distribution.png",
-        )
-
-    LOG.info("-------------------------------")
-    LOG.info("06. EXPLORE relationships (e.g., between 2 numeric variables).")
-    LOG.info("-------------------------------")
-
-    # Call the imported function get_correlation()
-    # to compute the correlation between the two selected numeric variables.
-    # Pass in the df, the x column, the y column, and the log.
-
-    correlation: float = get_correlation(
-        df=df,
-        x=X_COLUMN,
-        y=Y_COLUMN,
-        log=LOG,
-    )
-
-    LOG.info(f"Correlation between {X_COLUMN} and {Y_COLUMN}: {correlation:.3f}")
-
-    # Call the imported function show_numeric_relationship()
-    # to visualize the relationship between two numeric variables.
-    # Pass in the df, the x column, the y column.
-    # It returns a Matplotlib Axes object representing the plot.
-    relationship_ax = show_numeric_relationship(
-        df,
-        x=X_COLUMN,
-        y=Y_COLUMN,
-    )
-
-    # CUSTOM: Analyst must customize the Matplotlib Axes object with a title and axis labels.
-    relationship_ax.set_title("Penguin Flipper Length vs. Body Mass")
-    relationship_ax.set_xlabel("Flipper Length (mm)")
-    relationship_ax.set_ylabel("Body Mass (g)")
-
-    save_chart(
-        relationship_ax,
-        CHART_DIR / "one-relationship.png",
-    )
-
-    LOG.info("-------------------------------")
-    LOG.info("07. SUMMARIZE what you found.")
-    LOG.info("-------------------------------")
-
-    # Run this app first.
-    # Get some insights into data.
-    # After seeing the information, record your CUSTOM observations
-    # in a simple multi-line (triple-quoted) raw string (see the leading `r`).
-
-    LOG.info(r"""CUSTOM OBSERVATIONS:
-    The dataset contains penguin measurements.
-    Some observations (rows) are complete, but some are missing values.
-
-    I reviewed the relationship between:
-    Flipper length vs. body mass
-    and it shows a positive relationship.
-
-    Based on this EDA, I would next like to review additional
-    relationships between other numeric variables.
-    Marimo (reactive notebook cells) might be a good choice
-    for additional exploration.
+    [Project Source](https://github.com/denisecase/datafun-04-eda/blob/main/src/datafun/app.py)
+    | [Project Docs](https://denisecase.github.io/datafun-04-eda/)
     """)
 
-    LOG.info("-------------------------------")
-    LOG.info("08. DISPLAY the charts.")
-    LOG.info("-------------------------------")
 
-    # eda-vizkit just returns Matplotlib Axes objects.
-    # The client (like this script or a marimo notebook),
-    # determines how and when to display the plots).
-
-    LOG.info("In a script, call plt.show() at the end to display all charts.")
-    LOG.info("Close all chart windows (with the close button) to continue.")
-
-    plt.show()
-
-    LOG.info("===================================")
-    LOG.info("END main() - Executed successfully!")
-    LOG.info("===================================")
+# ===  CONTROL: CHOOSE THE DISTRIBUTION VARIABLE ===
 
 
-# === CONDITIONAL EXECUTION GUARD ===
+@app.cell
+def _choose_first_column(mo, NUMERIC_COLUMNS):
+    """Build the numeric-variable dropdown for the distribution.
 
-# WHY: If this file is run as a script, call main().
-#
-# If another file imports this module,
-# Python can reuse its definitions without automatically
-# running the entire analysis.
+    Depends on `mo` and its fixed options `NUMERIC_COLUMNS`, and nothing the
+    user toggles - so this widget-building cell is not rerun by other controls
+    and never resets its selection once made.
+
+    Returns the `numeric_column` widget.
+    """
+    numeric_column = mo.ui.dropdown(
+        options=NUMERIC_COLUMNS,
+        value="flipper_length_mm",
+        label="Choose a numeric variable",
+    )
+
+    # display
+    numeric_column
+
+    return (numeric_column,)
+
+
+# ===  RESULT: DISTRIBUTION OF THE CHOSEN VARIABLE ===
+
+
+@app.cell
+def _show_distribution(df, numeric_column, show_numeric_distribution):
+    """Plot the distribution of the selected numeric column.
+
+    Depends on `numeric_column` (the user's choice) plus `df` and the helper.
+    It consumes a control rather than creating one, so it is meant to rerun
+    whenever the selection changes - that is the reactive update.
+    """
+    distribution_ax = show_numeric_distribution(
+        df,
+        column=numeric_column.value,
+    )
+
+    distribution_ax.set_title(f"Distribution of {numeric_column.value}")
+
+    # display
+    distribution_ax
+
+
+# ===  CONTROL: CHOOSE THE X AND Y VARIABLES ===
+
+
+@app.cell
+def _choose_second_column(mo, NUMERIC_COLUMNS):
+    """Build the X and Y dropdowns for the relationship scatter.
+
+    Depends on `mo` and `NUMERIC_COLUMNS` only, so toggling other controls
+    does not rerun this cell or reset the chosen X and Y variables.
+
+    Returns the `x_column` and `y_column` widgets.
+    """
+    x_column = mo.ui.dropdown(
+        options=NUMERIC_COLUMNS,
+        value="flipper_length_mm",
+        label="X variable",
+    )
+
+    y_column = mo.ui.dropdown(
+        options=NUMERIC_COLUMNS,
+        value="body_mass_g",
+        label="Y variable",
+    )
+
+    # hstack = horizontal stack; vstack = vertical stack
+    mo.vstack(
+        [
+            x_column,
+            y_column,
+        ]
+    )
+
+    return (
+        x_column,
+        y_column,
+    )
+
+
+# ===  RESULT: RELATIONSHIP BETWEEN X AND Y ===
+
+
+@app.cell
+def _show_relationship(df, show_numeric_relationship, x_column, y_column):
+    """Plot the relationship between the selected X and Y columns.
+
+    Depends on `x_column` and `y_column` (the user's choices) plus `df` and
+    the helper. Consumes controls rather than creating them, so it reruns and
+    re-renders whenever either selection changes.
+    """
+    relationship_ax = show_numeric_relationship(
+        df,
+        x=x_column.value,
+        y=y_column.value,
+    )
+
+    relationship_ax.set_title(f"{y_column.value} by {x_column.value}")
+
+    # display
+    relationship_ax
+
+
+# ===  TYPICALLY END WITH A MARKDOWN SOURCE LINK AND CLOSING ===
+
+
+@app.cell
+def _closing(mo, x_column, y_column):
+    """Render the closing prompt, echoing the current X and Y choices.
+
+    Depends on `mo` and the current `x_column`/`y_column` values, so the
+    prompt text updates live as the selections change.
+    """
+    mo.md(f"""
+    ## What do you notice?
+
+    Currently comparing:
+
+    - **X:** `{x_column.value}`
+    - **Y:** `{y_column.value}`
+
+    Look at the pattern.
+
+    Does the relationship appear:
+
+    - positive,
+    - negative,
+    - weak,
+    - strong,
+    - or unclear?
+
+    What question would you investigate next?
+    """)
+
 
 if __name__ == "__main__":
-    main()
+    app.run()
