@@ -19,9 +19,8 @@ RUN LOCALLY:
 
 DEPLOY AS A WASM PAGE IN THE DOCS SITE:
 
-  uv run marimo export html-wasm src/datafun/app.py -o docs/notebook --mode run
-  # then place penguins.csv at docs/notebook/public/penguins.csv
-  # and link docs/notebook/index.html from the docs nav
+  The docs workflow (deploy-zensical.yml) exports this app to /app/
+  on the docs site, bundled with the files in src/datafun/public/.
 
 WASM DEPENDENCIES:
 

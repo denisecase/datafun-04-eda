@@ -1,14 +1,8 @@
 # Project-Specific Instructions
 
-## Phase 4: First Technical Modification
+Use with the [EPIC Workflows](https://applied-python.github.io/epic/).
 
-Make one small technical change.
-Run the project again and see what happens.
-If your change causes an error, read the message, correct the problem,
-and rerun the project.
-You can always revert (CTRL z) changes or return to the example code.
-Follow this debugging process
-until your initial technical modification runs successfully.
+## Perform a First Technical Modification
 
 Suggestions:
 
@@ -22,9 +16,9 @@ Suggestions:
 Re-run all cells after your change and confirm the notebook executes cleanly.
 Commit with output visible.
 
-## Phase 5 Suggestions
+## Implement a Custom Project (Using These Techniques)
 
-### Phase 5 Suggestion 1. EDA on a Built-in Dataset
+### Idea 1. EDA on a Built-in Dataset
 
 Use seaborn's built-in datasets to perform EDA on a dataset different from the example.
 Being able to conduct an EDA on your own is a critical skill.
@@ -72,7 +66,7 @@ Suggestions:
 - Compare numeric summaries across a categorical group.
 - Create and interpret a correlation matrix for selected numeric variables.
 
-### Phase 5 Suggestion 2. EDA on Your Own Dataset (Original)
+### Idea 2. EDA on Your Own Dataset (Original)
 
 Perform EDA on a dataset you bring yourself.
 Being able to **get value out of data** is one of key skills of a data analyst.
@@ -112,15 +106,10 @@ As you work, focus on:
 
 Produce a narrated notebook that tells a clear story about a dataset.
 
-## Professional Communication
+## Communicate Results Professionally
 
-Make sure your repository correctly presents and reflects **your work**.
-Remove educational instructions that are no
-longer needed and verify key areas **showcase your skills**:
-
-- README.md
-- docs/
-- src/
+Remove example instructions that no longer apply,
+so the README, docs/, and src/ present **your work**.
 
 The example projects are MIT licensed.
 You are free to use and modify as you like.

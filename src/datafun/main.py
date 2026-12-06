@@ -133,14 +133,8 @@ Y_COLUMN: Final[str] = "body_mass_g"
 
 
 def main() -> None:
-    """The main entry point where execution begins.
+    """The main entry point where execution begins."""
 
-    Arguments:
-        None.
-
-    Returns:
-        None.
-    """
     log_header(LOG, "P04 - EXPLORATORY DATA ANALYSIS")
 
     LOG.info("===================================")
@@ -333,7 +327,7 @@ def main() -> None:
     plt.show()
 
     LOG.info("===================================")
-    LOG.info("END main() - Executed successfully!")
+    LOG.info("Executed successfully!")
     LOG.info("===================================")
 
 
