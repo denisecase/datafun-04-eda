@@ -56,7 +56,6 @@ import logging
 from pathlib import Path
 from typing import Final
 
-from datafun_toolkit.logger import get_logger, log_header
 from eda_vizkit import (
     save_chart,
     show_categorical_distribution,
@@ -66,6 +65,7 @@ from eda_vizkit import (
 )
 import matplotlib.pyplot as plt
 import pandas as pd
+from privacy_logger.logger import get_logger, log_header
 
 from datafun.utils_eda import (
     build_data_dictionary,

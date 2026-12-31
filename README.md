@@ -1,6 +1,6 @@
 # datafun-04-eda
 
-[![EPIC Workflows](https://img.shields.io/badge/EPIC--Workflows-epic-green)](https://applied-python.github.io/epic/)
+[![EPIC Workflows](https://img.shields.io/badge/EPIC--Workflows-epic-green)](https://professional-analytics.github.io/epic/)
 [![Python 3.15](https://img.shields.io/badge/python-3.15%2B-blue?logo=python)](./pyproject.toml)
 [![uv managed](https://img.shields.io/badge/uv-managed-DE5FE9)](https://docs.astral.sh/uv/)
 [![ty type checked](https://img.shields.io/badge/ty-type_checked-2F80ED)](https://docs.astral.sh/ty/)
@@ -23,6 +23,10 @@ two notebook options:
 Note: With marimo, analysts can build interactive web apps!
 It's a whole new skill set, and not easy, but it does create
 engaging reports that showcase your analytic skills.
+
+## First, Get Ready
+
+Complete [Setup](https://professional-analytics.github.io/setup/).
 
 ## Motivation
 
@@ -78,13 +82,50 @@ This project produces the same EDA work in several useful forms.
 ## Explore This Project
 
 Follow the
-[E Workflow](https://applied-python.github.io/epic/)
+[E Workflow](https://professional-analytics.github.io/epic/)
 carefully.
+
+## Run the Project
+
+In a VS Code terminal, in the root project folder:
+
+```shell
+uv run python -m datafun.main
+```
+
+Close any chart windows to continue.
+The command finishes with:
+
+```text
+===================================
+Executed successfully!
+===================================
+```
+
+A new file `project.log` will appear in the root project folder.
+Commit it with your work: it is evidence that your project ran successfully.
+
+Run the marimo notebook as an app
+(press `Ctrl+c` in the terminal to stop):
+
+```shell
+uv run marimo run src/datafun/app.py
+```
+
+Or open it as a notebook to edit:
+
+```shell
+uv run marimo edit src/datafun/app.py
+```
+
+For the Jupyter notebook, open [eda.ipynb](./notebooks/eda.ipynb) in VS Code.
+
+For a short list of commands, see [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Make It Yours
 
 To continue with the
-[EPIC Workflows](https://applied-python.github.io/epic/),
+[EPIC Workflows](https://professional-analytics.github.io/epic/),
 see [Project Instructions](docs/project-instructions.md)
 for a suggested technical modification and custom project ideas.
 
@@ -95,95 +136,6 @@ Sometimes instructions may not quite match your operating system.
 When issues occur, share screenshots, error messages,
 and details about what you tried.
 Working through issues is part of implementing professional projects.
-
-## Success
-
-You should have this project, running on your machine.
-A new file `project.log` will appear in the root project folder
-and running the example script will print out:
-
-```shell
-===================================
-Executed successfully!
-===================================
-```
-
-## Command Reference
-
-The commands below are used in the workflow guide above.
-They are provided here for convenience.
-
-Follow the guide for the **full instructions**.
-
-<details>
-<summary>Show command reference</summary>
-
-### In a machine terminal (open in your `Repos` folder)
-
-Open a machine terminal in your `Repos` folder:
-
-```shell
-git clone https://github.com/denisecase/datafun-04-eda
-
-cd datafun-04-eda
-code .
-```
-
-### In a VS Code terminal
-
-These are listed for convenience.
-For best results, follow the detailed instructions in
-[EPIC Workflows](https://applied-python.github.io/epic/).
-
-Use VS Code menu option `Terminal` / `New Terminal` to open a **VS Code terminal**
-in the root project folder.
-Copy each command, paste into your terminal, and hit ENTER,
-to run each command one at a time.
-
-```shell
-uv python install
-uv lock --upgrade
-uv sync
-
-uv run pre-commit install
-uv run pre-commit autoupdate
-
-git add -A
-uv run pre-commit run --all-files
-# repeat if changes were made by pre-commit tasks
-git add -A
-uv run pre-commit run --all-files
-
-# run the Python module
-uv run python -m datafun.main
-
-# run marimo nb as a reactive app
-# press Ctrl + C in the terminal to exit
-uv run marimo run src/datafun/app.py
-
-# Or: run marimo nb as a notebook
-uv run marimo edit src/datafun/app.py
-
-# Also: See notebooks/ for Jupyter notebooks
-
-# do chores
-uv run ruff format .
-uv run ruff check . --fix
-uv run ty check
-uv run python -m pytest
-uv run python -m zensical build
-
-# save progress as you work
-git add -A
-git commit -m "your message here"
-# repeat if changes were made (try the UP ARROW)
-git add -A
-git commit -m "your message here"
-
-git push -u origin main
-```
-
-</details>
 
 ## Helpful Tips
 

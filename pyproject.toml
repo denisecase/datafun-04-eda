@@ -1,7 +1,7 @@
 # ============================================================
 # pyproject.toml
 # ============================================================
-# Updated 2026-11-19 to follow Python packaging best practices.
+# Updated 2026-12-31 to follow Python packaging best practices.
 # See: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
 # Validate:
 # uvx --with packaging validate-pyproject pyproject.toml
@@ -20,7 +20,7 @@
 # consistent behavior across IDEs, tests, CI, and PyPI.
 
 [build-system]
-requires = ["hatch-vcs", "hatchling"]
+requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 # ============================================================
@@ -48,7 +48,7 @@ license-files = ["LICENSE"]
 
 dependencies = [
     # REQ.DEPS: External packages used by the project code.
-    "datafun-toolkit", # WHY: Privacy-preserving logging
+    "privacy-logger", # WHY: Privacy-preserving logging
     "eda-vizkit", # WHY: Exploratory data analysis visualization toolkit
     "pandas",     # WHY: Data manipulation and analysis
     "seaborn",    # WHY: Statistical data visualization

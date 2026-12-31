@@ -53,7 +53,7 @@ keywords:
   - open-source
   - uv
   - ruff
-  - pre-commit
+  - prek
   - ty
   - hatchling
   - zensical
