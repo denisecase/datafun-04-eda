@@ -34,7 +34,7 @@ Seek to understand the process and be able to explore any data that interests yo
 Steps:
 
 - Choose a dataset from seaborn (see list below)
-- Create a new notebook file: **notebooks/eda_yourname.ipynb**
+- Create a new notebook file in **notebooks/**, named for your dataset
 - Follow the same numbered section structure as the example
 - Include: shape, dtypes, missing values, descriptive statistics,
   and at least two charts
@@ -83,7 +83,7 @@ Steps:
 - Find a tabular dataset (CSV) relevant to your field or interests
   (e.g., from <https://www.kaggle.com>, <https://data.gov>, or your own work)
 - Place the file in **data/raw/**
-- Create a new notebook: **notebooks/eda_yourname.ipynb**
+- Create a new notebook in **notebooks/**, named for your dataset
 - Load the data with **pd.read_csv()**
 - All column names will change.
 - Update the notebook to reflect the columns and content of your data.
@@ -120,7 +120,7 @@ so the README, docs/, and src/ present **your work**.
 Run your finished project and commit **project.log**
 as evidence that it ran successfully.
 
-The example projects are MIT licensed.
+See the example project [LICENSE](https://github.com/denisecase/datafun-04-eda/blob/main/LICENSE).
 You are free to use and modify as you like.
 
 ---

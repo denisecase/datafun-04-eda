@@ -8,7 +8,6 @@
 [![Jupyter](https://img.shields.io/badge/Jupyter-notebook-F37626?logo=jupyter&logoColor=white)](https://jupyter.org/)
 [![marimo](https://img.shields.io/badge/marimo-reactive_notebook-FF6B6B)](https://docs.marimo.io/)
 [![Zensical docs](https://img.shields.io/badge/Zensical-docs-purple)](https://zensical.org/)
-[![MIT](https://img.shields.io/badge/license-see%20LICENSE-yellow.svg)](./LICENSE)
 
 > Professional Python project: exploratory data analysis
 > including marimo and Jupyter notebooks.
@@ -185,10 +184,6 @@ Press `Ctrl c` (both keys together) or `Ctrl+Z` then `Enter` on Windows.
 
 - [.annotations/annotations.md](./.annotations/annotations.md)
 
-## Citation
-
-- [CITATION.cff](./CITATION.cff)
-
 ## License
 
-This project is licensed under the [MIT License](./LICENSE).
+[LICENSE](./LICENSE)
