@@ -42,3 +42,28 @@ to get a project like this running on your machine and make it yours.
 ![One analyst-selected relationship](./images/one-relationship.png)
 
 ![Bar chart of missing values by variable](./images/missing-values.png)
+
+## Perform Initial Technical Modification
+
+Be specific.
+Plan an experiment and use the sections below to communicate it.
+This is a small change to see if we can change something
+mostly safe and still keep the application running:
+
+### Changed
+
+Replace this with a description of what you changed.
+
+### Why
+
+Replace this with a description of why you chose that.
+
+### Predicted
+
+Replace this with a description of what you expected would happen.
+
+### What Happened
+
+Replace this with a description of what you observed after making the change.
+Did it match your prediction?
+Briefly explain.

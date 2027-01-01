@@ -10,6 +10,9 @@ Wrap code terms in double asterisks
 rather than single backtics so they can be read aloud.
 -->
 
+<!-- WHY: Load the quiz here so it appears on this page only. -->
+<script defer src="javascripts/concept-quiz.js"></script>
+
 ## Exploratory Data Analysis
 
 ### Exploratory Data Analysis (EDA)
